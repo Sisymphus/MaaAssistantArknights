@@ -77,6 +77,10 @@ jobs:
             # For tag pushes, use the tag name
             tag="${{ github.ref_name }}"
           else
+            # Forks have no version tags; without them the build becomes v0.0.1 and rejects copilot jobs from the web
+            if [[ "${{ github.repository_owner }}" != "MaaAssistantArknights" ]]; then
+              git fetch --quiet https://github.com/MaaAssistantArknights/MaaAssistantArknights "refs/tags/v*:refs/tags/v*"
+            fi
             # For PRs and branch pushes, use git describe or fallback
             tag=$(git describe --tags --match "v*" HEAD 2>/dev/null || echo "v0.0.1-$(git rev-parse --short HEAD)")
           fi
