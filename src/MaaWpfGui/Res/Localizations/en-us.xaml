@@ -997,6 +997,14 @@ Right-click to clear inactive jobs</system:String>
     <system:String x:Key="Copilot.EmptyError">copilot is empty</system:String>
     <system:String x:Key="Copilot.FailedToLikeWebJson">An error occurred, the like failed. : &lt;</system:String>
     <system:String x:Key="Copilot.FileReadError">Failed to read file!</system:String>
+    <system:String x:Key="Copilot.FindMatching.Added">{0}: added job {1} (rating {2}/10)</system:String>
+    <system:String x:Key="Copilot.FindMatching.NeedsSupportUnit">Borrow as support unit: {0}</system:String>
+    <system:String x:Key="Copilot.FindMatching.NoOperBoxData">No {key=Game.Operator} data yet. Run ｢{key=Toolbox.Title} - {key=OperBox.Title}｣ first</system:String>
+    <system:String x:Key="Copilot.FindMatching.NoStage">No stage or event with code ｢{0}｣</system:String>
+    <system:String x:Key="Copilot.FindMatching.NotRunnable">{0}: no job fits your {key=Game.Operator}s. Closest is job {1}, missing or under-trained: {2}</system:String>
+    <system:String x:Key="Copilot.FindMatching.Tip" xml:space="preserve">Enter a stage code (UR-8) or an event code (UR) to add jobs your {key=Game.Operator}s can run.
+Uses data from ｢{key=Toolbox.Title} - {key=OperBox.Title}｣.
+Masteries and Modules are only checked when that data comes from Yituliu.</system:String>
     <system:String x:Key="Copilot.FormationRequirement.Level">E{0} Lv.{1}</system:String>
     <system:String x:Key="Copilot.IgnoreRequirements">Ignore {key=Game.Operator} requirements</system:String>
     <system:String x:Key="Copilot.IgnoreRequirements.Tip" xml:space="preserve">Some jobs require specific skill levels, Modules or other prerequisites.

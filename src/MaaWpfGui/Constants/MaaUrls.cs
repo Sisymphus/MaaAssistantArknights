@@ -49,6 +49,8 @@ public static class MaaUrls
 
     public const string PrtsPlusCopilotGet = "https://prts.maa.plus/copilot/get/";
 
+    public const string PrtsPlusCopilotQuery = "https://prts.maa.plus/copilot/query";
+
     public const string PrtsPlusCopilotRating = "https://prts.maa.plus/copilot/rating";
 
     public const string PrtsPlusCopilotSetGet = "https://prts.maa.plus/set/get?id=";

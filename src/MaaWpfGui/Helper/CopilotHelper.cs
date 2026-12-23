@@ -100,6 +100,53 @@ public static class CopilotHelper
         return (PrtsStatus.NotFound, null);
     }
 
+    /// <summary>
+    /// 按热度搜索某一关卡的作业。
+    /// </summary>
+    /// <param name="stageId">关卡 ID</param>
+    /// <param name="token">取消令牌</param>
+    /// <returns>请求状态与作业列表，无法解析或需要更高版本的作业会被跳过</returns>
+    public static async Task<(PrtsStatus Status, List<PrtsCopilotModel.CopilotData> Copilots)> SearchCopilotsAsync(string stageId, CancellationToken token = default)
+    {
+        try
+        {
+            // shortcut: 只看热度前 50 的作业，冷门阵容找不到作业时再加翻页
+            var uri = new Uri($"{MaaUrls.PrtsPlusCopilotQuery}?page=1&limit=50&desc=true&order_by=hot&level_keyword={Uri.EscapeDataString(stageId)}");
+            var response = await Instances.HttpService.GetAsync(uri, token: token);
+            response.EnsureSuccessStatusCode();
+            var items = JObject.Parse(await response.Content.ReadAsStringAsync(token))["data"]?["data"] as JArray ?? [];
+            var copilots = new List<PrtsCopilotModel.CopilotData>();
+            foreach (var item in items)
+            {
+                try
+                {
+                    if (item.ToObject<PrtsCopilotModel.CopilotData>() is { } copilot)
+                    {
+                        copilots.Add(copilot);
+                    }
+                }
+                catch (JsonException e)
+                {
+                    _logger.Information("Skipped copilot {Id}: {Reason}", item["id"], e.Message);
+                }
+            }
+
+            return (copilots.Count > 0 ? PrtsStatus.Success : PrtsStatus.NotFound, copilots);
+        }
+        catch (Exception e)
+        {
+            if (token.IsCancellationRequested)
+            {
+                throw new OperationCanceledException(token);
+            }
+
+            Instances.CopilotViewModel.AddLog(LocalizationHelper.GetString("Copilot.NetworkServiceError"), UiLogColor.Error, showTime: false);
+            Instances.CopilotViewModel.AddLog($"{e.Message}", UiLogColor.Error, showTime: false);
+            _logger.Error(e, "Failed to search copilots from PRTS plus");
+            return (PrtsStatus.NetworkError, []);
+        }
+    }
+
     public static async Task<PrtsStatus> RateWebJsonAsync(int copilotId, string rating)
     {
         var response = await Instances.HttpService.PostAsJsonAsync(new Uri(MaaUrls.PrtsPlusCopilotRating), new { id = copilotId, rating });

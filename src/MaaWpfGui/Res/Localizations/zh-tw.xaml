@@ -997,6 +997,14 @@ C:\Program Files\Netease\MuMuPlayer
     <system:String x:Key="Copilot.EmptyError">未選擇作業</system:String>
     <system:String x:Key="Copilot.FailedToLikeWebJson">出現錯誤，評價失敗 : &lt;</system:String>
     <system:String x:Key="Copilot.FileReadError">讀取檔案失敗！</system:String>
+    <system:String x:Key="Copilot.FindMatching.Added">{0}: 已新增作業 {1}（評分 {2}/10）</system:String>
+    <system:String x:Key="Copilot.FindMatching.NeedsSupportUnit">需要借助戰：{0}</system:String>
+    <system:String x:Key="Copilot.FindMatching.NoOperBoxData">沒有{key=Game.Operator}資料，請先執行 ｢{key=Toolbox.Title} - {key=OperBox.Title}｣</system:String>
+    <system:String x:Key="Copilot.FindMatching.NoStage">找不到代號為 ｢{0}｣ 的關卡或活動</system:String>
+    <system:String x:Key="Copilot.FindMatching.NotRunnable">{0}: 沒有適合目前{key=Game.Operator}的作業。最接近的是作業 {1}，缺少或練度不足：{2}</system:String>
+    <system:String x:Key="Copilot.FindMatching.Tip" xml:space="preserve">輸入關卡代號（UR-8）或活動代號（UR），自動新增現有{key=Game.Operator}能用的作業。
+使用 ｢{key=Toolbox.Title} - {key=OperBox.Title}｣ 的資料。
+僅當資料來自一圖流時才會檢查專精和模組。</system:String>
     <system:String x:Key="Copilot.FormationRequirement.Level">精{0} {1}</system:String>
     <system:String x:Key="Copilot.IgnoreRequirements">忽略{key=Game.Operator}屬性要求</system:String>
     <system:String x:Key="Copilot.IgnoreRequirements.Tip" xml:space="preserve">部分作業需要特定技能等級、模組等作為前置條件。

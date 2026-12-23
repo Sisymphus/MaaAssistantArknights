@@ -533,11 +533,12 @@
                             <ColumnDefinition />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <ListBox
                             x:Name="CopilotList"
                             Grid.Row="0"
-                            Grid.ColumnSpan="4"
+                            Grid.ColumnSpan="5"
                             MaxWidth="200"
                             HorizontalContentAlignment="Stretch"
                             d:ItemsSource="{d:SampleData ItemCount=7}"
@@ -669,6 +670,22 @@
                                 TooltipText="{DynamicResource Copilot.AddTask}" />
                         </Grid>
                         <Grid Grid.Row="1" Grid.Column="3">
+                            <Button
+                                Height="30"
+                                MinWidth="30"
+                                hc:BorderElement.CornerRadius="0"
+                                hc:IconElement.Geometry="{StaticResource Search20Regular}"
+                                BorderThickness="1,1,0,1"
+                                Command="{s:Action FindMatchingCopilots}"
+                                IsEnabled="{c:Binding 'Run.Idle and StartEnabled'}" />
+                            <controls:TooltipBlock
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                MouseLeftButtonDown="{s:Action FindMatchingCopilots}"
+                                NormalOpacity="0.25"
+                                TooltipText="{DynamicResource Copilot.FindMatching.Tip}" />
+                        </Grid>
+                        <Grid Grid.Row="1" Grid.Column="4">
                             <Button
                                 Height="30"
                                 MinWidth="30"

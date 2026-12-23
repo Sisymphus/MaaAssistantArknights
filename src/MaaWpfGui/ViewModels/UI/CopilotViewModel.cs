@@ -1352,15 +1352,7 @@ public partial class CopilotViewModel : Screen
                     oper.Skill = 0;
                     break;
             }
-            int skillElite = oper.Skill - 1;
-            int skilLevelElite = oper.Requirements?.SkillLevel switch {
-                <= 4 => 0,
-                <= 7 => 1,
-                <= 10 => 2,
-                _ => 0,
-            };
-            int moduleElite = oper.Requirements?.Module > 0 ? 2 : 0;
-            int eliteReq = Math.Max(skillElite, Math.Max(skilLevelElite, moduleElite));
+            int eliteReq = CopilotMatcher.GetImpliedElite(oper);
             if (eliteReq > 0)
             {
                 if (oper.Requirements is null)
@@ -1647,6 +1639,119 @@ public partial class CopilotViewModel : Screen
     }
 
     #endregion 作业集解析
+
+    #region 按干员匹配作业
+
+    /// <summary>
+    /// 按关卡或活动代号（如 UR-8 或 UR）搜索作业，把现有干员能用的作业加入列表。
+    /// UI 绑定的方法
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+    [UsedImplicitly]
+    public async Task FindMatchingCopilots()
+    {
+        _updateFilenameCts?.Cancel();
+        _updateFilenameCts = new CancellationTokenSource();
+        var token = _updateFilenameCts.Token;
+
+        StartEnabled = false;
+        try
+        {
+            await FindMatchingCopilotsAsync(CopilotTaskName ?? string.Empty, token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // 已被新一轮输入取代
+        }
+        finally
+        {
+            // 被新一轮取代时，按钮状态由新一轮调用管理
+            if (!token.IsCancellationRequested)
+            {
+                StartEnabled = true;
+            }
+        }
+    }
+
+    private async Task FindMatchingCopilotsAsync(string code, CancellationToken token)
+    {
+        ClearLog();
+        CopilotId = 0;
+
+        var box = new Dictionary<string, OperBoxData.OperData>();
+        var ownOpers = JsonDataHelper.Get<JObject>(JsonDataKey.OperBoxData)?["own_opers"]?.ToObject<List<OperBoxData.OperData>>() ?? [];
+        foreach (var oper in ownOpers.Where(oper => oper.Own).OrderBy(oper => oper.Elite).ThenBy(oper => oper.Level))
+        {
+            // 干员识别的 name 不一定是中文，用 ID 取基准名；升变形态同名，保留练度最高的
+            box[DataHelper.Characters.GetValueOrDefault(oper.Id)?.Name ?? oper.Name] = oper;
+        }
+
+        if (box.Count == 0)
+        {
+            AddLog(LocalizationHelper.GetString("Copilot.FindMatching.NoOperBoxData"), UiLogColor.Error, showTime: false);
+            return;
+        }
+
+        // #f# 是突袭关卡，与普通关卡代号相同
+        var stages = DataHelper.MapData
+            .Where(map => map is { Code: not null, StageId: not null } && !map.StageId.Contains('#')
+                && (map.Code.Equals(code, StringComparison.OrdinalIgnoreCase) || map.Code.StartsWith(code + "-", StringComparison.OrdinalIgnoreCase)))
+            .DistinctBy(map => map.StageId)
+            .ToList();
+        if (code.Length == 0 || stages.Count == 0)
+        {
+            AddLog(LocalizationHelper.GetStringFormat("Copilot.FindMatching.NoStage", code), UiLogColor.Error, showTime: false);
+            return;
+        }
+
+        int allowedUnfilled = UseSupportUnitUsage && SupportUnitUsage == CopilotSupportMode.WhenNeeded ? 1 : 0;
+        foreach (var stage in stages)
+        {
+            var (status, results) = await SearchCopilotsAsync(stage.StageId!, token);
+            token.ThrowIfCancellationRequested();
+            if (status == PrtsStatus.NetworkError)
+            {
+                break;
+            }
+
+            // OrderBy 是稳定排序，缺口相同时保留热度最高的
+            var best = results
+                .Where(result => result.Content is CopilotModel copilot
+                    && copilot.Difficulty != CopilotModel.DifficultyFlags.Raid
+                    && DataHelper.FindMap(copilot.StageName)?.LevelId == stage.LevelId)
+                .Select(result => (Result: result, Copilot: (CopilotModel)result.Content!))
+                .Select(i => (i.Result, i.Copilot, Unfilled: CopilotMatcher.FindUnfilledSlots(i.Copilot, box, IgnoreRequirements)))
+                .OrderBy(i => i.Unfilled.Count)
+                .FirstOrDefault();
+            if (best.Copilot is null)
+            {
+                AddLog($"{stage.Code}: {LocalizationHelper.GetString("Copilot.NoFound")}", UiLogColor.Warning, showTime: false);
+                continue;
+            }
+
+            var unfilled = string.Join(", ", best.Unfilled.Select(name => DataHelper.GetLocalizedCharacterName(name) ?? name));
+            if (best.Unfilled.Count > allowedUnfilled)
+            {
+                AddLog(LocalizationHelper.GetStringFormat("Copilot.FindMatching.NotRunnable", stage.Code!, best.Result.Id, unfilled), UiLogColor.Warning, showTime: false);
+                continue;
+            }
+
+            // 只加入普通难度
+            best.Copilot.Difficulty = CopilotModel.DifficultyFlags.Normal;
+            if (await ParseCopilotAsync(best.Copilot, true, true, best.Result.Id, false, token))
+            {
+                AddLog(LocalizationHelper.GetStringFormat("Copilot.FindMatching.Added", stage.Code!, best.Result.Id, best.Result.RatingLevel), UiLogColor.Success, showTime: false);
+                if (unfilled.Length > 0)
+                {
+                    AddLog(LocalizationHelper.GetStringFormat("Copilot.FindMatching.NeedsSupportUnit", unfilled), UiLogColor.Info, showTime: false);
+                }
+            }
+        }
+
+        _copilotCache = null;
+    }
+
+    #endregion 按干员匹配作业
 
     /// <summary>
     /// Drops file.

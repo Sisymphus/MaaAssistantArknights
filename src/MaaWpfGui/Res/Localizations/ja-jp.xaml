@@ -1000,6 +1000,14 @@ C:\Program Files\Netease\MuMuPlayer を入力してください。
     <system:String x:Key="Copilot.EmptyError">作業が空です</system:String>
     <system:String x:Key="Copilot.FailedToLikeWebJson">エラーが発生しました、いいねに失敗しました。 : &lt;</system:String>
     <system:String x:Key="Copilot.FileReadError">ファイルの読み取りに失敗しました！</system:String>
+    <system:String x:Key="Copilot.FindMatching.Added">{0}: 攻略 {1} を追加しました（評価 {2}/10）</system:String>
+    <system:String x:Key="Copilot.FindMatching.NeedsSupportUnit">サポートで借りる：{0}</system:String>
+    <system:String x:Key="Copilot.FindMatching.NoOperBoxData">{key=Game.Operator}データがありません。先に ｢{key=Toolbox.Title} - {key=OperBox.Title}｣ を実行してください</system:String>
+    <system:String x:Key="Copilot.FindMatching.NoStage">コード ｢{0}｣ のステージまたはイベントが見つかりません</system:String>
+    <system:String x:Key="Copilot.FindMatching.NotRunnable">{0}: 手持ちの{key=Game.Operator}で使える攻略がありません。最も近いのは攻略 {1}、不足または育成不足：{2}</system:String>
+    <system:String x:Key="Copilot.FindMatching.Tip" xml:space="preserve">ステージコード（UR-8）またはイベントコード（UR）を入力すると、手持ちの{key=Game.Operator}で使える攻略を追加します。
+｢{key=Toolbox.Title} - {key=OperBox.Title}｣ のデータを使用します。
+特化とモジュールは、データが Yituliu から取得された場合のみ確認します。</system:String>
     <system:String x:Key="Copilot.FormationRequirement.Level">昇進{0} レベル{1}</system:String>
     <system:String x:Key="Copilot.IgnoreRequirements">{key=Game.Operator}要件を無視</system:String>
     <system:String x:Key="Copilot.IgnoreRequirements.Tip" xml:space="preserve">一部の攻略は特定のモジュールなどを前提条件とします
