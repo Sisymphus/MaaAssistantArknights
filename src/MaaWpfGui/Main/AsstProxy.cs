@@ -1547,6 +1547,20 @@ public class AsstProxy
                             UiLogColor.Error, display: DisplayErrorLog);
                     }
 
+                    // exceptionKind 为空即普通识别错误；PC 端常见原因是 UI 缩放 / 分辨率设置不符
+                    if (string.IsNullOrEmpty(exceptionKind) && SettingsViewModel.ConnectSettings.IsPCConnectConfig)
+                    {
+                        var hint = LocalizationHelper.GetString("Asst.TaskQueue.PcTaskErrorHint");
+                        if (isCopilotTaskChain)
+                        {
+                            Instances.CopilotViewModel.AddLog(hint, UiLogColor.Warning, showTime: false);
+                        }
+                        else
+                        {
+                            Instances.TaskQueueViewModel.AddLog(hint, UiLogColor.Warning);
+                        }
+                    }
+
                     break;
                 }
 
